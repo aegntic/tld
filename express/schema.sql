@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS scans (
+  id TEXT PRIMARY KEY,
+  domain TEXT NOT NULL,
+  score INTEGER,
+  strategy_summary TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

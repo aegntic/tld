@@ -1,0 +1,13 @@
+name = "tld-express"
+main = "src/entry.worker.ts"
+compatibility_date = "2025-11-25"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tld-express-db"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[env.production.vars]
+OPENROUTER_API_KEY = "YOUR_OPENROUTER_KEY"
+NEXTAUTH_SECRET = "YOUR_NEXTAUTH_SECRET"
+NEXTAUTH_URL = "https://tld.express"
