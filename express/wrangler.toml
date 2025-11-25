@@ -5,9 +5,9 @@ compatibility_date = "2025-11-25"
 [[d1_databases]]
 binding = "DB"
 database_name = "tld-express-db"
-database_id = "YOUR_D1_DATABASE_ID"
+database_id = "7db53b08-e1df-4281-a2d2-0de59d4dbf29"
 
 [env.production.vars]
-OPENROUTER_API_KEY = "YOUR_OPENROUTER_KEY"
-NEXTAUTH_SECRET = "YOUR_NEXTAUTH_SECRET"
+OPENROUTER_API_KEY = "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"
+NEXTAUTH_SECRET = "super-secret-key-change-in-prod"
 NEXTAUTH_URL = "https://tld.express"

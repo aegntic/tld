@@ -1,50 +1,46 @@
-'use client';
+"use client"
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Palette, Download, Eye, Copy, Sparkles, Camera, Type, Layers } from 'lucide-react';
-import { brandingStudioGenerator, BrandAssets, LogoConcept } from '@/lib/brandingStudio';
+import React, { useState } from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { Palette, Download, Eye, Copy, Sparkles, Camera, Type, Layers } from "lucide-react"
+import { brandingStudioGenerator, BrandAssets, LogoConcept, ColorPalette, BrandGuidelines } from "@/lib/brandingStudio"
 
 interface BrandingStudioProps {
-  domain: string;
+  domain: string
 }
 
 export default function BrandingStudio({ domain }: BrandingStudioProps) {
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [brandAssets, setBrandAssets] = useState<BrandAssets | null>(null);
-  const [activeTab, setActiveTab] = useState<'logos' | 'colors' | 'taglines' | 'guidelines'>('logos');
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [brandAssets, setBrandAssets] = useState<BrandAssets | null>(null)
+  const [activeTab, setActiveTab] = useState<"logos" | "colors" | "taglines" | "guidelines">("logos")
 
   const handleGenerate = async () => {
-    setIsGenerating(true);
+    setIsGenerating(true)
     try {
-      const assets = await brandingStudioGenerator.generateBrandAssets(domain);
-      setBrandAssets(assets);
+      const assets = await brandingStudioGenerator.generateBrandAssets(domain)
+      setBrandAssets(assets)
     } catch (error) {
-      console.error('Failed to generate brand assets:', error);
+      console.error("Failed to generate brand assets:", error)
     } finally {
-      setIsGenerating(false);
+      setIsGenerating(false)
     }
-  };
+  }
 
   const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-  };
+    navigator.clipboard.writeText(text)
+  }
 
   const tabs = [
-    { id: 'logos', label: 'Logo Concepts', icon: Camera },
-    { id: 'colors', label: 'Colors', icon: Palette },
-    { id: 'taglines', label: 'Taglines', icon: Type },
-    { id: 'guidelines', label: 'Guidelines', icon: Layers },
-  ];
+    { id: "logos", label: "Logo Concepts", icon: Camera },
+    { id: "colors", label: "Colors", icon: Palette },
+    { id: "taglines", label: "Taglines", icon: Type },
+    { id: "guidelines", label: "Guidelines", icon: Layers },
+  ]
 
   return (
     <div className="w-full max-w-6xl mx-auto">
       {/* Generation Trigger */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-center mb-8"
-      >
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
         <button
           onClick={handleGenerate}
           disabled={isGenerating || brandAssets !== null}
@@ -52,10 +48,7 @@ export default function BrandingStudio({ domain }: BrandingStudioProps) {
         >
           {isGenerating ? (
             <>
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-              >
+              <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }}>
                 <Sparkles className="w-5 h-5" />
               </motion.div>
               Generating Brand Assets...
@@ -87,21 +80,21 @@ export default function BrandingStudio({ domain }: BrandingStudioProps) {
             <div className="flex justify-center">
               <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-1 border border-white/10">
                 {tabs.map((tab) => {
-                  const Icon = tab.icon;
+                  const Icon = tab.icon
                   return (
                     <button
                       key={tab.id}
-                      onClick={() => setActiveTab(tab.id as any)}
+                      onClick={() => setActiveTab(tab.id as typeof activeTab)}
                       className={`px-4 py-2 rounded-xl flex items-center gap-2 font-mono text-xs uppercase tracking-wider transition-all duration-300 ${
                         activeTab === tab.id
-                          ? 'bg-[#00F0FF] text-black'
-                          : 'text-gray-400 hover:text-white hover:bg-white/5'
+                          ? "bg-[#00F0FF] text-black"
+                          : "text-gray-400 hover:text-white hover:bg-white/5"
                       }`}
                     >
                       <Icon className="w-4 h-4" />
                       {tab.label}
                     </button>
-                  );
+                  )
                 })}
               </div>
             </div>
@@ -113,16 +106,16 @@ export default function BrandingStudio({ domain }: BrandingStudioProps) {
               animate={{ opacity: 1, x: 0 }}
               className="bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-2xl rounded-3xl border border-white/10 p-8"
             >
-              {activeTab === 'logos' && <LogoSection logos={brandAssets.logoConcepts} />}
-              {activeTab === 'colors' && <ColorSection palette={brandAssets.colorPalette} />}
-              {activeTab === 'taglines' && <TaglineSection taglines={brandAssets.taglines} />}
-              {activeTab === 'guidelines' && <GuidelinesSection guidelines={brandAssets.brandGuidelines} />}
+              {activeTab === "logos" && <LogoSection logos={brandAssets.logoConcepts} />}
+              {activeTab === "colors" && <ColorSection palette={brandAssets.colorPalette} />}
+              {activeTab === "taglines" && <TaglineSection taglines={brandAssets.taglines} />}
+              {activeTab === "guidelines" && <GuidelinesSection guidelines={brandAssets.brandGuidelines} />}
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
     </div>
-  );
+  )
 }
 
 function LogoSection({ logos }: { logos: LogoConcept[] }) {
@@ -140,9 +133,7 @@ function LogoSection({ logos }: { logos: LogoConcept[] }) {
             className="bg-white/5 rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all duration-300"
           >
             <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#00F0FF]">
-                {logo.style}
-              </span>
+              <span className="text-xs font-mono uppercase tracking-wider text-[#00F0FF]">{logo.style}</span>
               <div className="flex gap-2">
                 <button className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
                   <Eye className="w-4 h-4 text-gray-400" />
@@ -159,18 +150,12 @@ function LogoSection({ logos }: { logos: LogoConcept[] }) {
                   <Camera className="w-8 h-8 text-[#00F0FF]" />
                 </div>
                 <p className="text-xs font-mono text-gray-400 uppercase tracking-wider">Preview</p>
-                {logo.watermark && (
-                  <p className="text-xs font-mono text-gray-500 mt-1">Watermarked</p>
-                )}
+                {logo.watermark && <p className="text-xs font-mono text-gray-500 mt-1">Watermarked</p>}
               </div>
             </div>
 
-            <h4 className="text-sm font-mono font-semibold text-white mb-2">
-              {logo.title}
-            </h4>
-            <p className="text-xs text-gray-400 mb-4">
-              {logo.description}
-            </p>
+            <h4 className="text-sm font-mono font-semibold text-white mb-2">{logo.title}</h4>
+            <p className="text-xs text-gray-400 mb-4">{logo.description}</p>
 
             <div className="space-y-2">
               <div className="flex justify-between items-center">
@@ -183,19 +168,17 @@ function LogoSection({ logos }: { logos: LogoConcept[] }) {
                 </button>
               </div>
               <div className="bg-black/40 rounded-lg p-2">
-                <p className="text-xs text-gray-300 font-mono break-all">
-                  {logo.prompt}
-                </p>
+                <p className="text-xs text-gray-300 font-mono break-all">{logo.prompt}</p>
               </div>
             </div>
           </motion.div>
         ))}
       </div>
     </div>
-  );
+  )
 }
 
-function ColorSection({ palette }: { palette: any }) {
+function ColorSection({ palette }: { palette: ColorPalette }) {
   return (
     <div className="space-y-6">
       <h3 className="text-xl font-mono font-bold text-white mb-6">Color Palette</h3>
@@ -206,15 +189,12 @@ function ColorSection({ palette }: { palette: any }) {
           <h4 className="text-sm font-mono font-semibold text-white uppercase tracking-wider">Brand Colors</h4>
 
           {[
-            { name: 'Primary', color: palette.primary },
-            { name: 'Secondary', color: palette.secondary },
-            { name: 'Accent', color: palette.accent },
+            { name: "Primary", color: palette.primary },
+            { name: "Secondary", color: palette.secondary },
+            { name: "Accent", color: palette.accent },
           ].map((item) => (
             <div key={item.name} className="flex items-center gap-4 bg-white/5 rounded-xl p-4">
-              <div
-                className="w-16 h-16 rounded-xl border-2 border-white/20"
-                style={{ backgroundColor: item.color }}
-              />
+              <div className="w-16 h-16 rounded-xl border-2 border-white/20" style={{ backgroundColor: item.color }} />
               <div className="flex-1">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-mono text-white">{item.name}</span>
@@ -265,7 +245,7 @@ function ColorSection({ palette }: { palette: any }) {
         </p>
       </div>
     </div>
-  );
+  )
 }
 
 function TaglineSection({ taglines }: { taglines: string[] }) {
@@ -295,10 +275,10 @@ function TaglineSection({ taglines }: { taglines: string[] }) {
         ))}
       </div>
     </div>
-  );
+  )
 }
 
-function GuidelinesSection({ guidelines }: { guidelines: any }) {
+function GuidelinesSection({ guidelines }: { guidelines: BrandGuidelines }) {
   return (
     <div className="space-y-6">
       <h3 className="text-xl font-mono font-bold text-white mb-6">Brand Guidelines</h3>
@@ -358,5 +338,5 @@ function GuidelinesSection({ guidelines }: { guidelines: any }) {
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -1,7 +1,11 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  /* config options here */
-};
+  trailingSlash: true,
+  images: {
+    unoptimized: true,
+  },
+  // Cloudflare Pages deployment with serverless functions for API routes
+}
 
-export default nextConfig;
+export default nextConfig

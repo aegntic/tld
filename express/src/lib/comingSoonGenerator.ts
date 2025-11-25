@@ -3,47 +3,45 @@
  * Generates professional "coming soon" pages with deployment capabilities
  */
 
+import type { BrandAssets } from "./brandingStudio"
+
 export interface ComingSoonPage {
-  domain: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  features: { title: string; description: string }[];
-  ctaText: string;
-  socialLinks: SocialLink[];
-  meta: MetaData;
-  htmlContent: string;
-  deployment: DeploymentConfig;
+  domain: string
+  title: string
+  subtitle: string
+  description: string
+  features: { title: string; description: string }[]
+  ctaText: string
+  socialLinks: SocialLink[]
+  meta: MetaData
+  htmlContent: string
+  deployment: DeploymentConfig
 }
 
 export interface SocialLink {
-  platform: 'twitter' | 'linkedin' | 'github' | 'email';
-  url: string;
-  visible: boolean;
+  platform: "twitter" | "linkedin" | "github" | "email"
+  url: string
+  visible: boolean
 }
 
 export interface MetaData {
-  title: string;
-  description: string;
-  keywords: string[];
-  favicon: string;
+  title: string
+  description: string
+  keywords: string[]
+  favicon: string
 }
 
 export interface DeploymentConfig {
-  vercelConfig: boolean;
-  githubPages: boolean;
-  customDomain: string;
-  analyticsId?: string;
+  vercelConfig: boolean
+  githubPages: boolean
+  customDomain: string
+  analyticsId?: string
 }
 
 export class ComingSoonGenerator {
-  async generateComingSoonPage(
-    domain: string,
-    brandAssets?: any,
-    flipscore?: number
-  ): Promise<ComingSoonPage> {
-    const domainName = this.extractDomainName(domain);
-    const teaserCount = this.generateTeaserCount(flipscore);
+  async generateComingSoonPage(domain: string, brandAssets?: BrandAssets, flipscore?: number): Promise<ComingSoonPage> {
+    const domainName = this.extractDomainName(domain)
+    const teaserCount = this.generateTeaserCount(flipscore)
 
     return {
       domain,
@@ -51,21 +49,21 @@ export class ComingSoonGenerator {
       subtitle: `We found ${teaserCount} perfect buyers for this domain`,
       description: this.generateDescription(domainName, flipscore),
       features: this.generateFeatures(flipscore),
-      ctaText: 'Get Notified on Launch',
+      ctaText: "Get Notified on Launch",
       socialLinks: this.generateSocialLinks(domainName),
       meta: this.generateMetaData(domainName),
-      htmlContent: '', // Will be populated by generateHTMLContent
+      htmlContent: "", // Will be populated by generateHTMLContent
       deployment: {
         vercelConfig: true,
         githubPages: true,
         customDomain: domain,
         analyticsId: undefined,
-      }
-    };
+      },
+    }
   }
 
-  async generateHTMLContent(page: ComingSoonPage, brandAssets?: any): Promise<string> {
-    const colorScheme = brandAssets?.colorPalette || this.getDefaultColorScheme();
+  async generateHTMLContent(page: ComingSoonPage, brandAssets?: BrandAssets): Promise<string> {
+    const colorScheme = brandAssets?.colorPalette || this.getDefaultColorScheme()
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -74,7 +72,7 @@ export class ComingSoonGenerator {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${page.meta.title}</title>
     <meta name="description" content="${page.meta.description}">
-    <meta name="keywords" content="${page.meta.keywords.join(', ')}">
+    <meta name="keywords" content="${page.meta.keywords.join(", ")}">
     <meta name="favicon" content="${page.meta.favicon}">
 
     <!-- Open Graph Meta Tags -->
@@ -385,9 +383,13 @@ export class ComingSoonGenerator {
         <div class="container">
             <div class="nav-content">
                 <a href="#" class="logo">${this.capitalizeFirst(this.extractDomainName(page.domain))}</a>
-                ${page.socialLinks.filter(link => link.visible).map(link =>
-                    `<a href="${link.url}" class="social-link" target="_blank">${this.getSocialIcon(link.platform)}</a>`
-                ).join('')}
+                ${page.socialLinks
+                  .filter((link) => link.visible)
+                  .map(
+                    (link) =>
+                      `<a href="${link.url}" class="social-link" target="_blank">${this.getSocialIcon(link.platform)}</a>`,
+                  )
+                  .join("")}
             </div>
         </div>
     </nav>
@@ -409,13 +411,17 @@ export class ComingSoonGenerator {
         <div class="container">
             <h2>Why ${this.capitalizeFirst(this.extractDomainName(page.domain))}?</h2>
             <div class="features-grid">
-                ${page.features.map((feature, index) => `
+                ${page.features
+                  .map(
+                    (feature, index) => `
                     <div class="feature-card fade-in-up" style="animation-delay: ${index * 0.1}s">
                         <div class="feature-icon">${this.getFeatureIcon(index)}</div>
                         <div class="feature-title">${feature.title}</div>
                         <div class="feature-description">${feature.description}</div>
                     </div>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
             </div>
         </div>
     </section>
@@ -430,120 +436,120 @@ export class ComingSoonGenerator {
         </div>
     </footer>
 </body>
-</html>`;
+</html>`
   }
 
   private extractDomainName(domain: string): string {
-    return domain.split('.')[0];
+    return domain.split(".")[0]
   }
 
   private capitalizeFirst(str: string): string {
-    return str.charAt(0).toUpperCase() + str.slice(1);
+    return str.charAt(0).toUpperCase() + str.slice(1)
   }
 
   private generateTeaserCount(flipscore?: number): number {
-    if (!flipscore) return 12;
-    return Math.round(8 + (flipscore / 10) * 12); // 8-20 based on score
+    if (!flipscore) return 12
+    return Math.round(8 + (flipscore / 10) * 12) // 8-20 based on score
   }
 
   private generateDescription(domainName: string, flipscore?: number): string {
-    const qualityAdjectives = flipscore && flipscore > 8 ? 'premium' :
-                             flipscore && flipscore > 6 ? 'valuable' : 'strategic';
+    const qualityAdjectives =
+      flipscore && flipscore > 8 ? "premium" : flipscore && flipscore > 6 ? "valuable" : "strategic"
 
-    return `A ${qualityAdjectives} digital property with exceptional brand potential. We're currently building something extraordinary for ${domainName}.${this.extractExtensionFromDomain(domainName)}. Join the waitlist to be among the first to know when we launch.`;
+    return `A ${qualityAdjectives} digital property with exceptional brand potential. We're currently building something extraordinary for ${domainName}.${this.extractExtensionFromDomain(domainName)}. Join the waitlist to be among the first to know when we launch.`
   }
 
   private generateFeatures(flipscore?: number): { title: string; description: string }[] {
     const baseFeatures = [
       {
-        title: 'Premium Domain Value',
-        description: 'High-value digital real estate with strong brand recognition and market potential.'
+        title: "Premium Domain Value",
+        description: "High-value digital real estate with strong brand recognition and market potential.",
       },
       {
-        title: 'Professional Branding',
-        description: 'Custom-designed brand identity and professional visual assets ready for deployment.'
+        title: "Professional Branding",
+        description: "Custom-designed brand identity and professional visual assets ready for deployment.",
       },
       {
-        title: 'Market Analysis',
-        description: 'Comprehensive market research and competitive analysis informing our development strategy.'
+        title: "Market Analysis",
+        description: "Comprehensive market research and competitive analysis informing our development strategy.",
       },
       {
-        title: 'Growth Potential',
-        description: 'Scalable business model with multiple revenue streams and expansion opportunities.'
-      }
-    ];
+        title: "Growth Potential",
+        description: "Scalable business model with multiple revenue streams and expansion opportunities.",
+      },
+    ]
 
     if (flipscore && flipscore > 7) {
       baseFeatures.push({
-        title: 'AI-Powered Intelligence',
-        description: 'Advanced AI analysis and automated insights for optimal business decisions.'
-      });
+        title: "AI-Powered Intelligence",
+        description: "Advanced AI analysis and automated insights for optimal business decisions.",
+      })
     }
 
-    return baseFeatures;
+    return baseFeatures
   }
 
   private generateSocialLinks(domainName: string): SocialLink[] {
     return [
       {
-        platform: 'twitter',
+        platform: "twitter",
         url: `https://twitter.com/${domainName}`,
-        visible: false
+        visible: false,
       },
       {
-        platform: 'linkedin',
+        platform: "linkedin",
         url: `https://linkedin.com/company/${domainName}`,
-        visible: false
+        visible: false,
       },
       {
-        platform: 'github',
+        platform: "github",
         url: `https://github.com/${domainName}`,
-        visible: true
+        visible: true,
       },
       {
-        platform: 'email',
+        platform: "email",
         url: `mailto:contact@${domainName}.com`,
-        visible: true
-      }
-    ];
+        visible: true,
+      },
+    ]
   }
 
   private generateMetaData(domainName: string): MetaData {
     return {
       title: `${this.capitalizeFirst(domainName)} - Coming Soon | TLD.EXPRESS`,
       description: `Get ready for the launch of ${domainName}. A premium digital property with exceptional brand potential. Join the waitlist to be notified when we go live.`,
-      keywords: [domainName, 'coming soon', 'launch', 'premium domain', 'brand', 'digital real estate'],
-      favicon: '/favicon.ico'
-    };
+      keywords: [domainName, "coming soon", "launch", "premium domain", "brand", "digital real estate"],
+      favicon: "/favicon.ico",
+    }
   }
 
   private getDefaultColorScheme() {
     return {
-      primary: '#00F0FF',
-      secondary: '#FFD700',
-      accent: '#4ECDC4'
-    };
+      primary: "#00F0FF",
+      secondary: "#FFD700",
+      accent: "#4ECDC4",
+    }
   }
 
   private getSocialIcon(platform: string): string {
     const icons = {
-      twitter: '𝕏',
-      linkedin: 'in',
-      github: '⚡',
-      email: '✉'
-    };
-    return icons[platform as keyof typeof icons] || '🔗';
+      twitter: "𝕏",
+      linkedin: "in",
+      github: "⚡",
+      email: "✉",
+    }
+    return icons[platform as keyof typeof icons] || "🔗"
   }
 
   private getFeatureIcon(index: number): string {
-    const icons = ['💎', '🎯', '📈', '🚀', '⚡'];
-    return icons[index % icons.length];
+    const icons = ["💎", "🎯", "📈", "🚀", "⚡"]
+    return icons[index % icons.length]
   }
 
   private extractExtensionFromDomain(domain: string): string {
-    const parts = domain.split('.');
-    return parts.length > 1 ? parts[1] : 'com';
+    const parts = domain.split(".")
+    return parts.length > 1 ? parts[1] : "com"
   }
 }
 
-export const comingSoonGenerator = new ComingSoonGenerator();
+export const comingSoonGenerator = new ComingSoonGenerator()
