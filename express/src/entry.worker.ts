@@ -57,6 +57,7 @@ app.post('/api/v1/domains/analyze',
     }),
     async (c) => {
         const { domain } = c.req.valid('json');
+        const db = c.env.DB;
 
         try {
             // Use real FlipScoreCalculator
@@ -65,13 +66,27 @@ app.post('/api/v1/domains/analyze',
             // Also get AI ranking for additional context
             const aiRank = await rankDomain(domain);
 
+            const analysisData = {
+                ...flipScore,
+                aiRanking: aiRank,
+                analyzedAt: new Date().toISOString(),
+            };
+
+            // Save to D1 database
+            const id = crypto.randomUUID();
+            await db.prepare(
+                'INSERT INTO domains (id, user_id, domain_name, flipscore, analysis_data) VALUES (?, ?, ?, ?, ?)'
+            ).bind(
+                id,
+                'anonymous', // TODO: Get from auth context
+                domain,
+                Math.round(flipScore.score),
+                JSON.stringify(analysisData)
+            ).run();
+
             return c.json({
                 success: true,
-                data: {
-                    ...flipScore,
-                    aiRanking: aiRank,
-                    analyzedAt: new Date().toISOString(),
-                }
+                data: analysisData
             });
         } catch (error) {
             console.error('Analysis error:', error);
@@ -83,16 +98,34 @@ app.post('/api/v1/domains/analyze',
     }
 );
 
-// GET /api/v1/domains/:domain - Get cached analysis
+// GET /api/v1/domains/:domain - Get cached analysis from D1
 app.get('/api/v1/domains/:domain', async (c) => {
-    const domain = c.req.param('domain');
+    const domainName = c.req.param('domain');
+    const db = c.env.DB;
 
-    // TODO: Fetch from D1 database
-    return c.json({
-        success: true,
-        domain,
-        message: 'Fetch from database not yet implemented'
-    });
+    try {
+        const result = await db.prepare(
+            'SELECT * FROM domains WHERE domain_name = ? ORDER BY created_at DESC LIMIT 1'
+        ).bind(domainName).first();
+
+        if (!result) {
+            return c.json({ success: false, error: 'Domain not found' }, 404);
+        }
+
+        return c.json({
+            success: true,
+            data: {
+                id: result.id,
+                domain: result.domain_name,
+                flipscore: result.flipscore,
+                analysis: result.analysis_data ? JSON.parse(result.analysis_data as string) : null,
+                createdAt: result.created_at
+            }
+        });
+    } catch (error) {
+        console.error('DB fetch error:', error);
+        return c.json({ success: false, error: 'Database error' }, 500);
+    }
 });
 
 // POST /api/v1/ai/beastmode - Generate Beastmode strategy
