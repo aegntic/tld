@@ -10,8 +10,9 @@ import { prettyJSON } from 'hono/pretty-json';
 import { validator } from 'hono/validator';
 import { z } from 'zod';
 import type { D1Database } from '@cloudflare/workers-types';
-import { flipScoreCalculator } from './lib/flipscore';
-import { rankDomain, generateBeastmode } from './lib/ai-client';
+import { calculateFlipScore } from './services/flipscore';
+import { rankDomain, generateDomainAnalysis } from './services/ai/domain-analysis';
+import { generateBeastmode } from './services/ai/brand-generator';
 
 // Types for Cloudflare bindings
 interface Env {
@@ -60,11 +61,16 @@ app.post('/api/v1/domains/analyze',
         const db = c.env.DB;
 
         try {
-            // Use real FlipScoreCalculator
-            const flipScore = await flipScoreCalculator.calculateFlipScore(domain);
+            // Use new FlipScore engine
+            const flipScore = await calculateFlipScore(domain);
 
-            // Also get AI ranking for additional context
-            const aiRank = await rankDomain(domain);
+            // AI ranking is optional (may fail without API key)
+            let aiRank = null;
+            try {
+                aiRank = await rankDomain(domain, c.env.OPENROUTER_API_KEY);
+            } catch (e) {
+                console.log('AI ranking skipped:', e);
+            }
 
             const analysisData = {
                 ...flipScore,
@@ -74,14 +80,21 @@ app.post('/api/v1/domains/analyze',
 
             // Save to D1 database
             const id = crypto.randomUUID();
+            const domainParts = domain.split('.');
+            const domainName = domainParts.slice(0, -1).join('.');
+            const extension = domainParts.pop() || '';
+
             await db.prepare(
-                'INSERT INTO domains (id, user_id, domain_name, flipscore, analysis_data) VALUES (?, ?, ?, ?, ?)'
+                'INSERT INTO domains (id, user_id, name, extension, full_domain, flipscore, flipscore_grade, recommendations) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
             ).bind(
                 id,
-                'anonymous', // TODO: Get from auth context
+                null, // Anonymous
+                domainName,
+                extension,
                 domain,
-                Math.round(flipScore.score),
-                JSON.stringify(analysisData)
+                Math.round(flipScore.totalScore),
+                flipScore.grade,
+                JSON.stringify(flipScore.recommendations)
             ).run();
 
             return c.json({
@@ -141,7 +154,7 @@ app.post('/api/v1/ai/beastmode',
         const { domain } = c.req.valid('json');
 
         try {
-            const beastmode = await generateBeastmode(domain);
+            const beastmode = await generateBeastmode(domain, c.env.OPENROUTER_API_KEY);
             return c.json({
                 success: true,
                 domain,
