@@ -1,0 +1,30 @@
+name = "tld-capital"
+main = "src/entry.worker.ts"
+compatibility_date = "2025-11-25"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tld-capital-db"
+database_id = "placeholder-capital-db-id"
+
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "tld-capital-storage"
+
+[[queues.producers]]
+binding = "QUEUE"
+queue = "tld-capital-queue"
+
+[[queues.consumers]]
+queue = "tld-capital-queue"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[env.production.vars]
+OPENROUTER_API_KEY = ""
+TLD_BUILDERS_WEBHOOK_SECRET = ""
+FLIPPA_API_KEY = ""
+SEDO_API_KEY = ""
+GODADDY_API_KEY = ""
+AFTERNIC_API_KEY = ""
+SENDGRID_API_KEY = ""
