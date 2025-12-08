@@ -1,4 +1,27 @@
 {
+  "name": "tld-builders",
+  "version": "1.0.0",
   "private": true,
-  "name": "tld-builders"
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^4.0.0",
+    "@hono/zod-validator": "^0.4.0",
+    "zod": "^3.23.0",
+    "drizzle-orm": "^0.36.0",
+    "nanoid": "^5.0.0",
+    "mustache": "^4.2.0",
+    "marked": "^15.0.0",
+    "sanitize-html": "^2.13.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "@cloudflare/workers-types": "^4.0.0",
+    "wrangler": "^4.0.0",
+    "@types/mustache": "^4.2.0",
+    "@types/sanitize-html": "^2.13.0"
+  }
 }

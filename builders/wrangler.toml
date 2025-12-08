@@ -1,0 +1,35 @@
+name = "tld-builders"
+main = "src/entry.worker.ts"
+compatibility_date = "2025-11-25"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tld-builders-db"
+database_id = "placeholder-builders-db-id"
+
+[[r2_buckets]]
+binding = "ASSETS"
+bucket_name = "tld-builders-assets"
+
+[[r2_buckets]]
+binding = "TEMPLATES"
+bucket_name = "tld-builders-templates"
+
+[[r2_buckets]]
+binding = "BUILDS"
+bucket_name = "tld-builders-builds"
+
+[[queues.producers]]
+binding = "BUILD_QUEUE"
+queue = "tld-build-queue"
+
+[[queues.consumers]]
+queue = "tld-build-queue"
+max_batch_size = 10
+max_batch_timeout = 30
+
+[env.production.vars]
+OPENROUTER_API_KEY = ""
+TLD_EXPRESS_WEBHOOK_SECRET = ""
+VERCEL_API_TOKEN = ""
+NETLIFY_API_TOKEN = ""
