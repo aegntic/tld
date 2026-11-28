@@ -9,6 +9,7 @@ database_id = "7db53b08-e1df-4281-a2d2-0de59d4dbf29"
 migrations_dir = "src/db/migrations"
 
 [env.production.vars]
-OPENROUTER_API_KEY = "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"
-NEXTAUTH_SECRET = "super-secret-key-change-in-prod"
+# Secrets are injected per-environment: `wrangler secret put OPENROUTER_API_KEY` / `wrangler secret put NEXTAUTH_SECRET`
+OPENROUTER_API_KEY = ""
+NEXTAUTH_SECRET = ""
 NEXTAUTH_URL = "https://tld.express"
